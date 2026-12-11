@@ -1,0 +1,11 @@
+# AoC puzzle inputs: do not share publicly
+*[Ii]nput*.txt
+inputs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Rust (Ben's build output)
+target/
