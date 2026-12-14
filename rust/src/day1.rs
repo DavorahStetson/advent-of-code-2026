@@ -24,20 +24,22 @@ fn main()
     };
 
     let (a1, a2) = {
-        let mut product = 1;
-        let mut lp = 1;
-        for _i in 0..how_many {
+        let mut most_product = 1;
+        let mut least_product = 1;
+        for _i in 0..how_many { // throwaway var "loop for this many pls"
+            // find most common by count (value in the map)
         	let (mut best, mut max) = (0, 0);
     		for (_key, _val) in map.iter() {
     			if max < *_val { (best, max) = (*_key, *_val); }
     		}
-    		product *= best;
+    		most_product *= best; // watch: be sure to multiply by the ID
 
+            // do it again for the least common
         	let (mut lbest, mut min) = (0, 0x7FFFFFFF);
     		for (_key, _val) in map.iter() {
     			if min > *_val { (lbest, min) = (*_key, *_val); }
     		}
-    		lp *= lbest;
+    		least_product *= lbest; // watch: be sure to multiply by the ID
 
     		map.remove(&best);
     		map.remove(&lbest);
