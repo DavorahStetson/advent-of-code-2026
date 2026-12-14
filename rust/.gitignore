@@ -1,0 +1,6 @@
+# Rust
+/target/
+
+# outs
+*.exe
+*.pdb
