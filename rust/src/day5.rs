@@ -89,7 +89,7 @@ impl Button for Backspacer {
 
 fn main() {
 
-	let mut buttons :Vec<&dyn Button> = Vec::new();
+	let mut buttons :Vec<Box<dyn Button>> = Vec::new();
     let line = { // make immutable
 	    let mut line = String::new();
 	    io::stdin().read_line(&mut line).expect("Could not read line!");
@@ -97,9 +97,42 @@ fn main() {
 	    line
     };
 
-    // TODO: split line by ' '
+    // don't know why, but if I don't trim() the line,
+    // last input still has the ] right bracket still on and it panics.
+    for btn in line.trim().split(' ') {
 
-    // TODO: trim_matches each one with lambda |c| c == '[' || c == ']' to de-bracketize
+    	// println!("Parsing: {btn}");
+    	let matl = btn.trim_matches(&['[',']']); // de-bracketize
+    	// println!("Parsing: {matl}");
+
+    	if "bksp" == matl {
+			buttons.push(Box::new(Backspacer { }));
+    	}
+    	else if "oct" == matl {
+			buttons.push(Box::new(Octalizer { }));
+    	}
+    	else if matl.starts_with('*') {
+    		if let Ok(x) = matl[1..].parse() {
+    			buttons.push(Box::new(Multiplier { x: x }));
+    		}
+    	}
+    	else if matl.starts_with('/') {
+    		if let Ok(x) = matl[1..].parse() {
+    			buttons.push(Box::new(Divider { x: x }));
+    		}
+    	}
+    	else if let Some((x, y)) = matl.split_once("->") {
+    		if let (Ok(x), Ok(y)) = (x.parse::<u32>(), y.parse::<u32>()) {
+    			buttons.push(Box::new(Replacer { x: x, y: y }));
+    		}
+    	}
+    	else if let Ok(x) = matl.parse() {
+			buttons.push(Box::new(Appender { x: x }));
+    	}
+    	else { 
+    		panic!("Could not parse button input: {matl}"); 
+    	}
+    }
 
     // TODO: parse them (match pattern?) 
     // probably try this, try this, try this in descending specificity like
