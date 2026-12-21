@@ -134,10 +134,6 @@ fn main() {
     	}
     }
 
-    // TODO: parse them (match pattern?) 
-    // probably try this, try this, try this in descending specificity like
-    // bksp, oct, -> replacer, multiplier, divider, else appender.
-
     // TODO: part 1 solution
     // let num_buttons = buttons.len();
     // let mut num_poss = 1;
