@@ -16,16 +16,16 @@ const MAX_PRESSES :usize = 3;
 // The &self-contained data is why I can't just define a function / lambda for the buttons array.
 // Sure, the main loop could keep the button data to parse apart to understand how to call those,
 // but that is major code smell. 
-// So, let's lump those polymorphically according to a button's ability to be push()'d.
+// So, let's lump those polymorphically according to a button's ability to be press()'d.
 trait Button {
-	fn push(&self, value : CountType) -> CountType;
+	fn press(&self, value : CountType) -> CountType;
 }
 
 struct Appender {
 	x : CountType
 }
 impl Button for Appender { // syntax x
-	fn push(&self, value : CountType) -> CountType {
+	fn press(&self, value : CountType) -> CountType {
 		value * 10 + self.x // right append
 	}
 }
@@ -33,7 +33,7 @@ struct Multiplier {
 	x : CountType
 }
 impl Button for Multiplier { // syntax *x
-	fn push(&self, value : CountType) -> CountType {
+	fn press(&self, value : CountType) -> CountType {
 		value * self.x
 	}
 }
@@ -41,7 +41,7 @@ struct Divider {
 	x : CountType
 }
 impl Button for Divider { // syntax /x
-	fn push(&self, value : CountType) -> CountType {
+	fn press(&self, value : CountType) -> CountType {
 		value / self.x
 	}
 }
@@ -50,7 +50,7 @@ struct Replacer { // replace x with y, syntax x->y
 	y : CountType
 }
 impl Button for Replacer {
-	fn push(&self, value : CountType) -> CountType {
+	fn press(&self, value : CountType) -> CountType {
 		let mut mag :CountType = 1; // powers of 10
 		let mut out :CountType = 0; // return value
 		let mut value = value;
@@ -72,7 +72,7 @@ impl Button for Replacer {
 struct Octalizer { // transform to octal representation - syntax oct
 }
 impl Button for Octalizer {
-	fn push(&self, value : CountType) -> CountType {
+	fn press(&self, value : CountType) -> CountType {
 		let mut mag :CountType = 1; // powers of 10
 		let mut out :CountType = 0; // return value
 		let mut value = value; // decompose
@@ -87,7 +87,7 @@ impl Button for Octalizer {
 struct Backspacer { // syntax bksp
 }
 impl Button for Backspacer {
-	fn push(&self, value : CountType) -> CountType {
+	fn press(&self, value : CountType) -> CountType {
 		value / 10
 	}
 }
@@ -153,7 +153,7 @@ fn main() {
     		for mv in 0..num { // which move in the script
     			let ix = presses[mv]; // index of the button we'll press
     			let btn = &buttons[ix];
-    			val = btn.push(val); // do it to it
+    			val = btn.press(val); // do it to it
     		}
 
     		// use a HashSet from std::collections to collect unique values
@@ -182,5 +182,29 @@ fn main() {
     for num in set.iter() {
     	sum += num;
     }
-    println!("{sum}");
+    println!("Part 1: {sum}");
+
+
+    // I don't feel like replacing the part 1 solution with the part 2 solution
+    fn part2(value :CountType, set :&mut HashSet<CountType>, buttons :&Vec<Box<dyn Button>>) {
+    	for btn in buttons {
+    		let val = btn.press(value);
+    		if val > 9999 { continue; } // only 4 digits
+    		if !set.contains(&val) {
+    			set.insert(val);
+    			part2(val, set, buttons);
+    		}
+    	}
+    }
+
+    // annnnnnnd........ NOW!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    // IIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiit's TIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIME!!!!!!!!!!!!!!!!!!!
+    let mut set2 :HashSet<CountType> = HashSet::new();
+    part2(0, &mut set2, &buttons);
+
+    let mut total2 :CountType = 0;
+    for val in set2 {
+    	total2 += val;
+    }
+    println!("Part 2: {total2}");
 }
